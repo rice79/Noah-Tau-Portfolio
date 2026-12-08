@@ -1313,7 +1313,7 @@ function topbar(tab) {
     <div class="navr">
       <nav class="tabs" aria-label="Sections"><span class="pill" aria-hidden="true" style="left:${lastPill.l}px;width:${lastPill.w}px"></span>
         <a href="#work" data-tab="work"${tab === "work" ? ' aria-current="page"' : ""}>${esc(S.site.workTab)}</a>
-        <a href="#resume" data-tab="resume"${tab === "resume" ? ' aria-current="page"' : ""}>${esc(S.site.resumeTab)}</a>
+        ${SHOW_RESUME ? `<a href="#resume" data-tab="resume"${tab === "resume" ? ' aria-current="page"' : ""}>${esc(S.site.resumeTab)}</a>` : ""}
       </nav>
       <button class="btn onband small" data-act="contact">Contact</button>
     </div></div>
@@ -1359,7 +1359,7 @@ function workView() {
         <div class="cta">
           <a class="btn primary" href="#work-list">See projects <span class="arrow">↓</span></a>
           <button class="btn ghost" data-act="contact">Contact me</button>
-          <a class="btn ghost" href="#resume">Resume <span class="arrow">→</span></a>
+          ${SHOW_RESUME ? `<a class="btn ghost" href="#resume">Resume <span class="arrow">→</span></a>` : ""}
         </div>
       </div>
       ${benchList.length ? benchHtml(benchList) : ""}
@@ -1576,9 +1576,11 @@ function editbar() {
 }
 
 /* ---------- routing & render ---------- */
+/* Resume is hidden. To bring it back, set SHOW_RESUME to true: the tab, the hero button and the page all return, with every entry intact. */
+const SHOW_RESUME = false;
 function current() {
   const h = location.hash.slice(1);
-  if (h === "resume") return { tab: "resume" };
+  if (h === "resume" && SHOW_RESUME) return { tab: "resume" };
   if (h.startsWith("p-")) {
     const i = S.projects.findIndex(p => p.id === h.slice(2) && (editing || !p.draft));
     if (i >= 0) return { tab: "work", proj: i };
@@ -2230,7 +2232,7 @@ const INTROS = {
       const lines = [[`<span class="p">$</span> `, `boot portfolio --owner "${c.name}"`, 22],
         ["", `<span class="dim">  mounting projects …… ${c.projects.length} found</span>`, 0],
         ...c.projects.slice(0, 5).map(t => ["", `  <span class="ok">✓</span> ${esc(t)}`, 0]),
-        ["", `<span class="dim">  resume ……………… ok</span>`, 0], ["", `  <span class="ok">ready.</span>`, 0]];
+        ...(SHOW_RESUME ? [["", `<span class="dim">  resume ……………… ok</span>`, 0]] : []), ["", `  <span class="ok">ready.</span>`, 0]];
       let at = 120;
       lines.forEach(([pre, body, speed], k) => {
         c.later(() => {
